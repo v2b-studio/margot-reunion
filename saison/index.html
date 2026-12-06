@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Saison Réunion</title>
+<meta name="theme-color" content="#16302f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Saison 974">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icone-180.png">
+<link rel="icon" href="icone-192.png">
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
+<style>
+:root{--sable:#f5efe6;--carte:#fffdf9;--encre:#16302f;--doux:#5d6b68;--trait:#e4dccf;--lagon:#0e7c86;--lagon-c:#d9efef;--alerte:#b3261e;--alerte-c:#fbe4e1;--soleil:#c9821b;--soleil-c:#fbefd9;--ok:#2f7d4f;
+--titre:"Fraunces",Georgia,"Times New Roman",serif;--texte:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+--haut:env(safe-area-inset-top);--bas:env(safe-area-inset-bottom)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--sable);color:var(--encre);font:16px/1.45 var(--texte)}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+a{color:var(--lagon)}
+header{position:sticky;top:0;z-index:5;background:var(--encre);color:#fff;padding:calc(var(--haut) + 10px) 16px 12px}
+header h1{margin:0;font:600 20px/1.2 var(--titre);letter-spacing:.01em}
+header p{margin:2px 0 0;font-size:13px;opacity:.75}
+main{padding:14px 14px calc(84px + var(--bas))}
+.vue{display:none}.vue.on{display:block}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:10;display:grid;grid-template-columns:repeat(4,1fr);background:#fff;border-top:1px solid var(--trait);padding-bottom:var(--bas)}
+nav button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:9px 0 8px;font-size:11.5px;color:var(--doux);min-height:56px}
+nav button svg{width:24px;height:24px}
+nav button.on{color:var(--lagon);font-weight:600}
+/* semaine */
+.barre{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.barre .fl{width:44px;height:44px;border-radius:12px;background:#fff;border:1px solid var(--trait);display:grid;place-items:center;font-size:22px}
+.barre .fl:disabled{opacity:.3}
+.barre .mil{flex:1;text-align:center}
+.pastille{display:inline-block;font-size:12px;font-weight:600;padding:3px 10px;border-radius:99px;background:var(--lagon-c);color:var(--lagon)}
+.pastille.passe{background:#ece7de;color:var(--doux)}
+.date{font:600 24px/1.15 var(--titre);margin:4px 0 0}
+.depart{display:flex;gap:10px;align-items:flex-start;border-radius:14px;padding:11px 13px;margin:12px 0;background:var(--soleil-c);color:#6b4510;font-size:14.5px}
+.depart.tot{background:var(--alerte-c);color:var(--alerte);font-weight:600}
+.depart b{white-space:nowrap}
+.jour{background:var(--carte);border:1px solid var(--trait);border-radius:16px;padding:14px;margin-bottom:12px}
+.jour h3{margin:0 0 4px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--doux)}
+.jour .quoi{font-size:17px;font-weight:600;margin:0 0 8px}
+.planb{font-size:14.5px;color:var(--doux);border-left:3px solid var(--trait);padding-left:10px;margin:8px 0 12px}
+.planb b{color:var(--encre)}
+.go{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:46px;border-radius:12px;background:var(--lagon);color:#fff;text-decoration:none;font-weight:600;font-size:15px}
+.go small{font-weight:400;opacity:.85}
+.alertes{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px}
+.alertes span{font-size:12.5px;font-weight:600;padding:5px 10px;border-radius:99px;background:var(--alerte-c);color:var(--alerte)}
+.infos{display:flex;gap:10px;margin:4px 0 12px}
+.infos div{flex:1;background:var(--carte);border:1px solid var(--trait);border-radius:14px;padding:10px 12px}
+.infos small{display:block;font-size:11.5px;color:var(--doux);text-transform:uppercase;letter-spacing:.06em}
+.infos strong{font-size:16px}
+.notes{font-size:14.5px;color:#33413f;background:var(--carte);border:1px solid var(--trait);border-radius:14px;padding:12px 13px;margin-bottom:12px}
+.coche{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;padding:10px 14px;border-radius:14px;background:#fff;border:1px solid var(--trait);font-weight:600;margin-bottom:12px}
+.coche .bo{width:26px;height:26px;border-radius:8px;border:2px solid var(--doux);display:grid;place-items:center;color:#fff;flex:none}
+.coche.oui{border-color:var(--ok);color:var(--ok)}
+.coche.oui .bo{background:var(--ok);border-color:var(--ok)}
+details.photo{border:1px dashed #b9ae9c;border-radius:14px;padding:0 13px;margin-bottom:12px;background:#fbf8f3}
+details.photo summary{list-style:none;min-height:48px;display:flex;align-items:center;justify-content:space-between;font-size:14px;color:var(--doux);font-weight:600}
+details.photo summary::-webkit-details-marker{display:none}
+details.photo summary:after{content:"▾";font-size:16px}
+details.photo[open] summary:after{content:"▴"}
+.pl{margin:0 0 12px}
+.pl dt{font-size:11.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--doux);margin-top:10px}
+.pl dd{margin:2px 0 0;font-size:14.5px}
+.maurice{background:var(--carte);border:1px solid var(--trait);border-radius:14px;padding:11px 13px;margin-bottom:8px;font-size:14.5px}
+.maurice b{display:block}
+/* programme */
+.seg{display:grid;grid-template-columns:repeat(3,1fr);background:#ebe4d8;border-radius:12px;padding:3px;margin-bottom:12px}
+.seg button{min-height:40px;border-radius:9px;font-size:14px;color:var(--doux)}
+.seg button.on{background:#fff;color:var(--encre);font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.mois{font:600 18px/1.2 var(--titre);margin:18px 2px 8px;text-transform:capitalize}
+.ligne{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;background:var(--carte);border:1px solid var(--trait);border-radius:14px;padding:11px 12px;margin-bottom:8px}
+.ligne.cour{border:2px solid var(--lagon)}
+.ligne .j{flex:none;width:46px;text-align:center;background:var(--sable);border-radius:10px;padding:5px 0}
+.ligne .j b{display:block;font-size:19px;line-height:1.1}
+.ligne .j small{font-size:11px;color:var(--doux);text-transform:uppercase}
+.ligne .t{flex:1;font-size:14.5px;font-weight:600;line-height:1.3}
+.ligne .t small{display:block;font-weight:400;color:var(--doux);margin-top:3px}
+.ligne .tot{display:inline-block;font-size:11px;font-weight:700;color:var(--alerte);margin-top:4px}
+.ligne.fait{opacity:.55}
+.ligne .v{flex:none;color:var(--ok);font-size:18px}
+/* carte */
+#vue-carte main{padding:0}
+#carte{position:fixed;left:0;right:0;top:calc(var(--haut) + 62px);bottom:calc(57px + var(--bas))}
+.fiche-carte{position:fixed;left:10px;right:10px;bottom:calc(68px + var(--bas));z-index:6;background:#fff;border-radius:16px;padding:13px 14px;box-shadow:0 6px 24px rgba(0,0,0,.25);display:none}
+.fiche-carte.on{display:block}
+.fiche-carte .fx{position:absolute;right:6px;top:4px;width:40px;height:40px;font-size:22px;color:var(--doux)}
+.fiche-carte p{margin:2px 40px 10px 0;font-size:15px;font-weight:600}
+.fiche-carte small{color:var(--doux);font-weight:400}
+.fiche-carte .bt{display:flex;gap:8px}
+.fiche-carte .bt>*{flex:1}
+.sec{min-height:46px;border-radius:12px;border:1px solid var(--lagon);color:var(--lagon);font-weight:600;display:flex;align-items:center;justify-content:center;text-decoration:none}
+.legende{position:fixed;left:10px;top:calc(var(--haut) + 72px);z-index:4;background:rgba(255,255,255,.92);border-radius:12px;padding:7px 9px;font-size:11.5px;display:flex;flex-wrap:wrap;gap:4px 9px;max-width:calc(100% - 70px)}
+.legende i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:4px;vertical-align:-1px}
+/* plus */
+h2{font:600 20px/1.2 var(--titre);margin:6px 2px 10px}
+.carton{background:var(--carte);border:1px solid var(--trait);border-radius:14px;padding:12px 13px;margin-bottom:9px;font-size:14.5px}
+.carton .q{font-size:12px;font-weight:700;color:var(--lagon);text-transform:uppercase;letter-spacing:.05em}
+.carton b{display:block;font-size:15.5px;margin:3px 0}
+.carton .m{color:var(--doux);font-size:13.5px}
+.carton a{display:inline-flex;align-items:center;min-height:40px;font-weight:600;text-decoration:none}
+.recherche{width:100%;min-height:46px;border-radius:12px;border:1px solid var(--trait);padding:0 14px;font:inherit;background:#fff;margin-bottom:10px}
+.pied{font-size:13px;color:var(--doux);margin-top:22px;line-height:1.6}
+@media (min-width:700px){main{max-width:640px;margin:0 auto}}
+</style>
+</head>
+<body>
+<header><h1 id="titre">Saison Réunion</h1><p id="sous">Le programme des week-ends</p></header>
+
+<section class="vue on" id="vue-semaine"><main id="semaine"></main></section>
+<section class="vue" id="vue-carte"><main><div id="carte"></div><div class="legende" id="legende"></div>
+ <div class="fiche-carte" id="ficheCarte"><button class="fx" aria-label="Fermer" onclick="fermerFiche()">×</button><div id="ficheCorps"></div></div></main></section>
+<section class="vue" id="vue-programme"><main>
+ <div class="seg" role="tablist"><button data-f="venir" class="on">À venir</button><button data-f="tout">Tout</button><button data-f="faites">Faites</button></div>
+ <div id="liste"></div></main></section>
+<section class="vue" id="vue-plus"><main id="plus"></main></section>
+
+<nav>
+ <button data-v="semaine" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4.5" width="18" height="16" rx="3"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/></svg>Ce week-end</button>
+ <button data-v="carte"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 6.5l6-2.5 6 2.5 6-2.5v13.5l-6 2.5-6-2.5-6 2.5z"/><path d="M9 4v13.5M15 6.5V20"/></svg>Carte</button>
+ <button data-v="programme"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6h12M9 12h12M9 18h12"/><circle cx="4.5" cy="6" r="1.3"/><circle cx="4.5" cy="12" r="1.3"/><circle cx="4.5" cy="18" r="1.3"/></svg>Programme</button>
+ <button data-v="plus"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3.5c-3.6 0-6.5 2.8-6.5 6.4 0 4.6 6.5 10.6 6.5 10.6s6.5-6 6.5-10.6c0-3.6-2.9-6.4-6.5-6.4z"/><circle cx="12" cy="10" r="2.3"/></svg>Adresses</button>
+</nav>
+
+<script src="donnees.js"></script>
+<script>
+const D=window.SAISON, W=D.semaines;
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const lire=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
+const ecrire=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+let fait=lire("fait",{}), defis=lire("defis",{});
+const jourISO=d=>new Date(d+"T12:00:00");
+const auj=new Date(); auj.setHours(0,0,0,0);
+const fin=w=>{const d=jourISO(w.date);const wd=d.getDay();const f=new Date(d);f.setDate(d.getDate()+(wd===6?1:(w.date==="2027-05-06"?10:0)));f.setHours(23,59,0,0);return f};
+const idxCourant=()=>{const i=W.findIndex(w=>fin(w)>=auj);return i<0?W.length-1:i};
+let cur=idxCourant();
+const MOIS=["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"];
+const JS=["dimanche","lundi","mardi","mercredi","jeudi","vendredi","samedi"];
+function titreDate(w){const d=jourISO(w.date),wd=d.getDay();
+ if(w.date==="2027-05-06")return "Du jeudi 6 au dimanche 16 mai";
+ if(wd===6){const e=new Date(d);e.setDate(d.getDate()+1);
+  return d.getMonth()===e.getMonth()?`Samedi ${d.getDate()} et dimanche ${e.getDate()} ${MOIS[d.getMonth()]}`:`Samedi ${d.getDate()} ${MOIS[d.getMonth()]} et dimanche ${e.getDate()} ${MOIS[e.getMonth()]}`}
+ const j=JS[wd];return j[0].toUpperCase()+j.slice(1)+` ${d.getDate()===1?"1er":d.getDate()} ${MOIS[d.getMonth()]}`}
+function quand(w){const d=jourISO(w.date);d.setHours(0,0,0,0);const n=Math.round((d-auj)/864e5);
+ if(fin(w)<auj)return ["Passé","passe"]; if(n<=0)return ["Ce week-end",""]; if(n===1)return ["Demain",""];
+ if(n<7)return [`Dans ${n} jours`,""]; return [`Dans ${Math.round(n/7)} semaine${Math.round(n/7)>1?"s":""}`,""]}
+function alertes(n){const a=[];if(!n)return a;
+ if(/leptospirose/i.test(n))a.push("Eau douce : leptospirose");
+ if(/Baignade interdite/i.test(n))a.push("Baignade interdite à Niagara");
+ if(/cyclonique/i.test(n))a.push("Saison cyclonique : vigilance la veille");
+ if(/fermé par l'ONF|retirée/i.test(n))a.push("Sentier remplacé");
+ return a}
+function nettoie(n){return (n||"").replace(/Eau douce : risque de leptospirose[^.]*\.[^.]*\./,"").replace(/Saison cyclonique :[^.]*\./,"").replace(/Baignade interdite par arrêté municipal[^.]*\./,"").replace(/\s+/g," ").trim()}
+function bouton(c){if(!c||!c.url)return "";return `<a class="go" href="${esc(c.url)}" target="_blank" rel="noopener">Y aller <small>· ${esc(c.nom)}</small></a>`}
+const lab=(w,k)=>{const wd=jourISO(w.date).getDay();if(wd===6)return k?"Dimanche":"Samedi";if(w.date==="2026-12-31")return k?"1er janvier ou pluie":"Jeudi 31 décembre";return k?"Option":JS[wd]};
+function rendSemaine(){
+ const w=W[cur],[q,cl]=quand(w),tot=/^(TRÈS )?TÔT/.test(w.depart||""),ph=w.photo||{};
+ const al=alertes(w.notes), no=nettoie(w.notes);
+ let h=`<div class="barre"><button class="fl" ${cur===0?"disabled":""} onclick="aller(${cur-1})" aria-label="Week-end précédent">‹</button>
+ <div class="mil"><span class="pastille ${cl}">${q}</span><div class="date">${titreDate(w)}</div></div>
+ <button class="fl" ${cur===W.length-1?"disabled":""} onclick="aller(${cur+1})" aria-label="Week-end suivant">›</button></div>`;
+ if(w.depart)h+=`<div class="depart ${tot?"tot":""}"><span>${tot?"⏰":"🕗"}</span><span>${esc(w.depart)}</span></div>`;
+ if(al.length)h+=`<div class="alertes">${al.map(a=>`<span>${esc(a)}</span>`).join("")}</div>`;
+ if(w.date==="2027-05-06"){h+=D.maurice.map(m=>{const d=jourISO(m.date);return `<div class="maurice"><b>${JS[d.getDay()]} ${d.getDate()} mai · ${esc(m.ou)}</b>${esc(m.prog)}<br><span style="color:var(--doux)">Plan B : ${esc(m.planB)}</span></div>`}).join("")}
+ else{
+ h+=`<div class="jour"><h3>${lab(w,0)}</h3><p class="quoi">${esc(pref(w.sam))}</p>${w.samB?`<div class="planb"><b>Plan B</b> · ${esc(w.samB)}</div>`:""}${bouton(w.carteSam)}</div>`;
+ h+=`<div class="jour"><h3>${lab(w,1)}</h3><p class="quoi">${esc(pref(w.dim))}</p>${w.dimB?`<div class="planb"><b>Plan B</b> · ${esc(w.dimB)}</div>`:""}${bouton(w.carteDim)}</div>`;}
+ h+=`<div class="infos"><div><small>Où</small><strong>${esc(w.ou)}</strong></div><div><small>Budget à deux</small><strong>${w.budget===""||w.budget==null?"–":esc(Math.round(w.budget))+" €"}</strong></div></div>`;
+ if(no)h+=`<div class="notes">${esc(no)}</div>`;
+ h+=`<button class="coche ${fait[w.date]?"oui":""}" onclick="basculer('${w.date}')"><span class="bo">${fait[w.date]?"✓":""}</span>${fait[w.date]?"Sortie faite":"Marquer la sortie comme faite"}</button>`;
+ if(ph.defi){const ouv=lire("photoOuvert",false);
+ h+=`<details class="photo" ${ouv?"open":""} ontoggle="ecrire('photoOuvert',this.open)"><summary>📷 Partie photo ${ph.serie?"· "+esc(ph.serie):""}</summary><dl class="pl">
+ ${[["Défi",ph.defi],["Lumière et heure",ph.lumiere],["Matériel et réglages",ph.materiel],["Progrès visé",ph.progres],["À rapporter",ph.rapporter],["Cours de la semaine",ph.cours],["Statut",ph.statut]].filter(x=>x[1]).map(x=>`<dt>${x[0]}</dt><dd>${esc(x[1])}</dd>`).join("")}</dl>
+ <button class="coche ${defis[w.date]?"oui":""}" onclick="basculerDefi('${w.date}')"><span class="bo">${defis[w.date]?"✓":""}</span>${defis[w.date]?"Défi rendu":"Marquer le défi comme rendu"}</button></details>`}
+ $("#semaine").innerHTML=h; $("#sous").textContent=`Week-end ${cur+1} sur ${W.length}`;
+}
+function aller(i){cur=Math.max(0,Math.min(W.length-1,i));rendSemaine();window.scrollTo(0,0)}
+function basculer(d){fait[d]=!fait[d];if(!fait[d])delete fait[d];ecrire("fait",fait);rendSemaine();rendListe();majCarte()}
+function basculerDefi(d){defis[d]=!defis[d];if(!defis[d])delete defis[d];ecrire("defis",defis);rendSemaine()}
+/* programme */
+let filtre="venir";
+function rendListe(){let h="",m=-1;const c=idxCourant();
+ W.forEach((w,i)=>{if(filtre==="venir"&&fin(w)<auj)return;if(filtre==="faites"&&!fait[w.date])return;
+  const d=jourISO(w.date);const mk=d.getFullYear()*12+d.getMonth();if(mk!==m){m=mk;h+=`<div class="mois">${MOIS[d.getMonth()]} ${d.getFullYear()}</div>`}
+  const tot=/^(TRÈS )?TÔT/.test(w.depart||"");
+  h+=`<button class="ligne ${i===c?"cour":""} ${fait[w.date]?"fait":""}" onclick="ouvrir(${i})"><span class="j"><small>${JS[d.getDay()].slice(0,3)}</small><b>${d.getDate()}</b></span>
+  <span class="t">${esc(court(w.sam))}<small>${esc(court(w.dim))}</small>${tot?`<span class="tot">${/^TRÈS/.test(w.depart)?"TRÈS TÔT":"TÔT"}</span>`:""}</span>${fait[w.date]?'<span class="v">✓</span>':""}</button>`});
+ $("#liste").innerHTML=h||`<p style="color:var(--doux)">Rien ici pour l'instant.</p>`}
+const pref=t=>{t=String(t||"").replace(/^(Lundi|Mardi|Mercredi|Jeudi|Vendredi)( et mercredi)? : /,"").replace(/^Option légère( le matin)? : /,"");return t?t[0].toUpperCase()+t.slice(1):t};
+const court=t=>{t=pref(t);return t.length>90?t.slice(0,88)+"…":t};
+function ouvrir(i){cur=i;montre("semaine");rendSemaine()}
+document.querySelectorAll(".seg button").forEach(b=>b.onclick=()=>{document.querySelectorAll(".seg button").forEach(x=>x.classList.toggle("on",x===b));filtre=b.dataset.f;rendListe()});
+/* plus */
+function rendPlus(){let h=`<h2>Soirées et rendez-vous</h2>`;
+ h+=D.soirees.map(s=>`<div class="carton"><div class="q">${esc(s["Quand"])}</div><b>${esc(s["Quoi"])}</b><div class="m">${esc(s["Où"])}${s["Fiabilité de la date"]?" · "+esc(s["Fiabilité de la date"]):""}</div>${s["Notes"]?`<div class="m">${esc(s["Notes"])}</div>`:""}${s.url?`<a href="${esc(s.url)}" target="_blank" rel="noopener">📍 Ouvrir dans Maps</a>`:""}</div>`).join("");
+ h+=`<h2 style="margin-top:22px">Carnet d'adresses</h2><input class="recherche" id="rech" type="search" placeholder="Chercher : spa, Saint-Pierre, créole…" oninput="filtrerAdresses(this.value)"><div id="adr"></div>`;
+ h+=`<div class="pied">Données du ${esc(D.maj)} (version ${esc(D.version)}), tirées de l'Excel « Saison Réunion 2027 ».<br>
+ Les cases cochées restent sur ce téléphone.<br><a href="../">Ouvrir la carte des sorties de Margot</a><br><br>
+ <b>Installer sur l'iPhone :</b> Safari, bouton Partager, « Sur l'écran d'accueil ».</div>`;
+ $("#plus").innerHTML=h;filtrerAdresses("")}
+function filtrerAdresses(q){q=q.toLowerCase();$("#adr").innerHTML=D.adresses.filter(a=>!q||JSON.stringify(a).toLowerCase().includes(q)).map(a=>`<div class="carton"><div class="q">${esc(a["Type"])}</div><b>${esc(a["Nom"])}</b><div class="m">${esc(a["Commune"])}${a["Week-end prévu"]?" · prévu le "+esc(a["Week-end prévu"]):""}</div>${a["Pourquoi / infos vérifiées"]?`<div class="m">${esc(a["Pourquoi / infos vérifiées"])}</div>`:""}${a.url?`<a href="${esc(a.url)}" target="_blank" rel="noopener">📍 Ouvrir dans Maps</a>`:""}</div>`).join("")}
+/* carte */
+const COUL=["#e4572e","#f2a541","#c9a227","#2f9e7a","#1f8fb3","#3d5a98","#7b4fa3","#c04f8a","#8a6d3b","#5b8c3a"];
+let map=null;
+const moisIdx=w=>{const d=jourISO(w.date);return (d.getFullYear()-2026)*12+d.getMonth()-11};
+function geo(){const f=[];W.forEach((w,i)=>{const d=jourISO(w.date),lab=`${d.getDate()}/${d.getMonth()+1}`,col=fait[w.date]?"#9aa3a1":COUL[moisIdx(w)%COUL.length];
+ if(w.ptSam)f.push({type:"Feature",geometry:{type:"Point",coordinates:w.ptSam},properties:{i,j:0,lab,col,r:1}});
+ if(w.ptDim)f.push({type:"Feature",geometry:{type:"Point",coordinates:w.ptDim},properties:{i,j:1,lab,col,r:0}})});return {type:"FeatureCollection",features:f}}
+function initCarte(){if(map)return;if(!window.maplibregl){setTimeout(()=>{if(document.querySelector("#vue-carte.on"))initCarte()},300);return}
+ map=new maplibregl.Map({container:"carte",center:[55.53,-21.12],zoom:8.7,pitch:40,bearing:-10,maxPitch:75,minZoom:8,maxZoom:17,attributionControl:{compact:true},
+ style:{version:8,glyphs:"https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf",
+  sources:{sat:{type:"raster",tiles:["https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"],tileSize:256,maxzoom:18,attribution:"Imagerie © Esri, Maxar, Earthstar Geographics"},
+   dem:{type:"raster-dem",tiles:["https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png"],encoding:"terrarium",tileSize:256,maxzoom:13,attribution:"Relief Mapzen/AWS"},
+   omt:{type:"vector",url:"https://tiles.openfreemap.org/planet",attribution:"© OpenStreetMap, OpenFreeMap"},
+   pts:{type:"geojson",data:geo()}},
+  layers:[{id:"sat",type:"raster",source:"sat"},
+   {id:"ville",type:"symbol",source:"omt","source-layer":"place",filter:["in",["get","class"],["literal",["city","town"]]],layout:{"text-field":["coalesce",["get","name:fr"],["get","name"]],"text-font":["Noto Sans Bold"],"text-size":11,"text-transform":"uppercase"},paint:{"text-color":"#fff","text-halo-color":"rgba(0,0,0,.6)","text-halo-width":1.2}},
+   {id:"pt-halo",type:"circle",source:"pts",paint:{"circle-radius":["case",["==",["get","r"],1],11,7],"circle-color":"#fff","circle-pitch-alignment":"viewport"}},
+   {id:"pt",type:"circle",source:"pts",paint:{"circle-radius":["case",["==",["get","r"],1],8.5,5],"circle-color":["get","col"],"circle-pitch-alignment":"viewport"}},
+   {id:"pt-lab",type:"symbol",source:"pts",filter:["==",["get","r"],1],layout:{"text-field":["get","lab"],"text-font":["Noto Sans Bold"],"text-size":11,"text-offset":[0,1.3],"text-anchor":"top","text-allow-overlap":false},paint:{"text-color":"#fff","text-halo-color":"rgba(0,0,0,.75)","text-halo-width":1.3}}],
+  terrain:{source:"dem",exaggeration:1.2}}});
+ map.addControl(new maplibregl.NavigationControl({visualizePitch:true}),"top-right");
+ map.addControl(new maplibregl.GeolocateControl({positionOptions:{enableHighAccuracy:true}}),"top-right");
+ map.on("click","pt",e=>{const p=e.features[0].properties,w=W[p.i],d=jourISO(w.date);
+  $("#ficheCorps").innerHTML=`<p><small>${titreDate(w)}</small><br>${esc(p.j?w.dim:w.sam)}</p><div class="bt"><button class="sec" onclick="ouvrir(${p.i})">Voir la fiche</button>${(p.j?w.carteDim:w.carteSam)&&(p.j?w.carteDim:w.carteSam).url?`<a class="go" href="${esc((p.j?w.carteDim:w.carteSam).url)}" target="_blank" rel="noopener">Y aller</a>`:""}</div>`;
+  $("#ficheCarte").classList.add("on")});
+ map.on("mouseenter","pt",()=>map.getCanvas().style.cursor="pointer");map.on("mouseleave","pt",()=>map.getCanvas().style.cursor="");
+ const vus=new Set();let l="";W.forEach(w=>{const k=moisIdx(w);if(vus.has(k))return;vus.add(k);const d=jourISO(w.date);l+=`<span><i style="background:${COUL[k%COUL.length]}"></i>${MOIS[d.getMonth()].slice(0,4)}.</span>`});
+ $("#legende").innerHTML=l+`<span><i style="background:#9aa3a1"></i>faite</span>`}
+function majCarte(){if(map&&map.getSource("pts"))map.getSource("pts").setData(geo())}
+function fermerFiche(){$("#ficheCarte").classList.remove("on")}
+/* navigation */
+function montre(v){document.querySelectorAll(".vue").forEach(s=>s.classList.toggle("on",s.id==="vue-"+v));document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.v===v));
+ if(v==="carte"){initCarte();setTimeout(()=>map&&map.resize(),60)} if(v==="programme")rendListe(); window.scrollTo(0,0)}
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{if(b.dataset.v==="semaine"&&document.querySelector("#vue-semaine.on"))aller(idxCourant());montre(b.dataset.v)});
+rendSemaine();rendListe();rendPlus();
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+</script>
+<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js" async></script>
+</body>
+</html>
